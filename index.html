@@ -78,8 +78,8 @@ ul.items{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:co
 @keyframes chkring{0%{box-shadow:0 0 0 0 rgba(246,185,43,.9)}100%{box-shadow:0 0 0 16px rgba(246,185,43,0)}}
 .item .viewlink{order:2;flex:none;white-space:nowrap;font-size:15px;color:var(--blue)}
 .dots{flex:none;border:2px solid var(--line);background:#fff;border-radius:12px;color:var(--muted);padding:0}
-.item .dots.pen{order:3;border:0;background:none;width:44px;min-height:48px;display:grid;place-items:center;color:var(--muted)}
-.item .dots.trash{order:4;border:0;background:none;width:44px;min-height:48px;display:grid;place-items:center}
+.item .dots.pen{order:3;border:0;background:none;width:32px;margin-left:-2px;min-height:48px;display:grid;place-items:center;color:var(--muted)}
+.item .dots.trash{order:4;border:0;background:none;width:32px;margin-left:-6px;min-height:48px;display:grid;place-items:center}
 .item .dots.trash.armed{background:#fff0f1;border-radius:12px;color:var(--red)}
 .empty{margin:14px 0 4px;color:var(--muted);font-size:16px;text-align:center}
 form.add{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;padding-top:14px;border-top:3px dashed var(--line)}
@@ -293,7 +293,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       b.innerHTML = CHK;
       li.insertBefore(h("div", { class: "actions" }, h("div", { class: "actrow" }, b)), li.firstChild);
     }
-    if (okUrl) li.appendChild(h("a", { class: "viewlink", href: it.url, target: "_blank", rel: "noopener noreferrer", text: "View gift" }));
+    if (okUrl) li.appendChild(h("a", { class: "viewlink", href: it.url, target: "_blank", rel: "noopener noreferrer", text: "View" }));
     var canEdit = isMaster || it.added_by === S.me;
     if (canEdit) {
       var pb = h("button", { type: "button", class: "dots pen", "aria-label": "Edit this gift", on: { click: function () { S.dlg = { type: "edit", itemId: it.id, l: it.label || "", u: it.url || "" }; render(); } } });
