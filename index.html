@@ -280,7 +280,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     if (st) body.appendChild(h("div", { class: "linkrow" }, h("span", { class: "store s-" + st.key, text: st.name })));
     var li = h("li", { class: "item" + (it.claimed ? " bought" : "") }, body);
 
-    var canUncheck = it.claimed && (mine || isMaster);
+    var canUncheck = it.claimed && mine;
     var canCheck = !it.claimed;
     if (canCheck || canUncheck) {
       var b = h("button", { type: "button", class: "chk" + (it.claimed ? " on" : "") + (S.pop === it.id ? " pop" : ""),
