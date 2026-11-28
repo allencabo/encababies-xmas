@@ -370,10 +370,10 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       var kn = (S.kids.filter(function (k) { return k.id === d.kidId; })[0] || {}).name || "the";
       box.appendChild(h("h2", { text: "Add this gift?" }));
       box.appendChild(h("p", { class: "big", text: d.label }));
-      var ni = h("input", { type: "text", id: "an-n", placeholder: "Optional note (like a backup option)", "aria-label": "Note", value: d.n || "", maxlength: "120", autocomplete: "off" });
+      var ni = h("input", { type: "text", id: "an-n", placeholder: "Optional note", "aria-label": "Note", value: d.n || "", maxlength: "120", autocomplete: "off" });
       ni.addEventListener("input", function () { d.n = ni.value; });
       box.appendChild(ni);
-      box.appendChild(h("p", { class: "dnote", text: "A note shows under the gift. Example: if it's out of stock, get the blue one." }));
+      box.appendChild(h("p", { class: "dnote", text: "A note shows under the gift." }));
       box.appendChild(h("div", { class: "drow" }, btn("Add to " + kn + "'s list", "btn", function () { confirmAdd(d); }), btn("Cancel", "btn ghost", close)));
       m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
     }
@@ -391,7 +391,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       var el2 = h("input", { type: "text", id: "ed-u", placeholder: "Gift link", "aria-label": "Gift link", value: d.u, inputmode: "url", autocapitalize: "off", autocomplete: "off" });
       el1.addEventListener("input", function () { d.l = el1.value; });
       el2.addEventListener("input", function () { d.u = el2.value; });
-      var el3 = h("input", { type: "text", id: "ed-n", placeholder: "Optional note (like a backup option)", "aria-label": "Note", value: d.n || "", maxlength: "120", autocomplete: "off" });
+      var el3 = h("input", { type: "text", id: "ed-n", placeholder: "Optional note", "aria-label": "Note", value: d.n || "", maxlength: "120", autocomplete: "off" });
       el3.addEventListener("input", function () { d.n = el3.value; });
       box.appendChild(el1); box.appendChild(el2); box.appendChild(el3);
       box.appendChild(h("div", { class: "drow" }, btn("Save", "btn", function () { saveEdit(it, d); }), btn("Cancel", "btn ghost", close)));
