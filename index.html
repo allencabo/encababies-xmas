@@ -273,7 +273,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
   function buildItem(it) {
     var mine = !!S.mine[it.id], isMaster = S.me === C.master;
     var body = h("div", { class: "body" });
-    if (it.claimed) body.appendChild(h("div", { class: "claimtag done", text: mine ? "You bought this" : "Someone bought this" }));
+    if (it.claimed) body.appendChild(h("div", { class: "claimtag done", text: mine ? "You got this" : "Taken" }));
     var okUrl = /^https?:\/\//i.test(it.url || "");
     var st = okUrl ? store(it.url) : null;
     body.appendChild(h("span", { class: "label", text: it.label || slugTitle(it.url) || (st ? st.name + " gift" : "Gift") }));
