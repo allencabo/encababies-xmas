@@ -61,6 +61,7 @@ ul.items{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:co
 .item:first-child{border-top:0}
 .body{flex:1;min-width:0;display:flex;flex-direction:column}
 .body .label{font-weight:500;font-size:18px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.gnote{font-size:14px;color:var(--muted);font-style:italic;margin-top:2px;overflow-wrap:anywhere;line-height:1.3}
 .item.bought .label{color:var(--muted);text-decoration:line-through;text-decoration-thickness:2px}
 .linkrow{display:flex;align-items:center;gap:8px;margin-top:2px}
 .store{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;color:#fff;background:#6b7a72}
@@ -101,6 +102,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
 .dialog .dnote{margin:0;color:var(--muted);font-size:15px}
 .drow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .drow .btn{flex:1;min-width:130px;--accent:var(--green)}
+.drow .btn.danger{--accent:var(--red)}
 .names{display:grid;gap:8px;margin-top:6px}
 .names .btn{--accent:var(--green)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#snow{display:none}.chk.pop{animation:none}}
@@ -254,20 +256,34 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       try { new URL(url); } catch (e) { S.formErr = kidId; render(); toast("That link doesn't look right. Check it and try again."); return; }
       if (!label) label = store(url).name + " gift";
     }
-    S.formErr = null; drafts[kidId] = { l: "", u: "" }; render();
+    S.formErr = null; S.dlg = { type: "addnote", kidId: kidId, label: label.slice(0, 40), url: url, n: "" }; render();
+  }
+  function confirmAdd(d) {
+    var kidId = d.kidId, note = (d.n || "").trim().slice(0, 120);
+    S.dlg = null; drafts[kidId] = { l: "", u: "", n: "" }; render();
     run("add" + kidId, function () {
-      return rpc("add_item", { p_kid: kidId, p_label: label.slice(0, 40), p_url: url }).then(function () { toast("Gift added"); }).then(load);
+      return withNote("add_item", { p_kid: kidId, p_label: d.label, p_url: d.url }, note).then(function () { toast("Gift added"); }).then(load);
+    });
+  }
+  function withNote(fn, args, note) {
+    var a = Object.assign({}, args, { p_note: note });
+    return rpc(fn, a).catch(function (e) {
+      if (e && e.status === 404) {
+        if (note) { toast("Notes aren't ready yet. Try again soon."); throw e; }
+        return rpc(fn, args);
+      }
+      throw e;
     });
   }
 
   function saveEdit(it, d) {
-    var label = (d.l || "").trim(), url = (d.u || "").trim();
+    var label = (d.l || "").trim(), url = (d.u || "").trim(), note = (d.n || "").trim();
     if (url) { var pu = parseLine(url); if (pu.url) url = pu.url; if (!/^https?:\/\//i.test(url)) url = "https://" + url; try { new URL(url); } catch (e) { toast("That link doesn't look right."); return; } }
     if (!label) label = slugTitle(url) || (url ? store(url).name + " gift" : "");
     if (!label) { toast("Add a gift name or link."); return; }
     S.dlg = null; render();
     run("i" + it.id, function () {
-      return rpc("update_item", { p_id: it.id, p_label: label.slice(0, 40), p_url: url }).then(function () { toast("Gift updated"); }).then(load);
+      return withNote("update_item", { p_id: it.id, p_label: label.slice(0, 40), p_url: url }, note.slice(0, 120)).then(function () { toast("Gift updated"); }).then(load);
     });
   }
   function btn(text, cls, fn) { return h("button", { type: "button", class: cls, text: text, on: { click: fn } }); }
@@ -282,6 +298,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     var st = okUrl ? store(it.url) : null;
     body.appendChild(h("span", { class: "label", text: it.label || slugTitle(it.url) || (st ? st.name + " gift" : "Gift") }));
     if (st) body.appendChild(h("div", { class: "linkrow" }, h("span", { class: "store s-" + st.key, text: st.name })));
+    if (it.note) body.appendChild(h("div", { class: "gnote", text: it.note }));
     var li = h("li", { class: "item" + (it.claimed ? " bought" : "") }, body);
 
     var canUncheck = it.claimed && mine;
@@ -296,16 +313,15 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     if (okUrl) li.appendChild(h("a", { class: "viewlink", href: it.url, target: "_blank", rel: "noopener noreferrer", text: "View" }));
     var canEdit = isMaster || it.added_by === S.me;
     if (canEdit) {
-      var pb = h("button", { type: "button", class: "dots pen", "aria-label": "Edit this gift", on: { click: function () { S.dlg = { type: "edit", itemId: it.id, l: it.label || "", u: it.url || "" }; render(); } } });
+      var pb = h("button", { type: "button", class: "dots pen", "aria-label": "Edit this gift", on: { click: function () { S.dlg = { type: "edit", itemId: it.id, l: it.label || "", u: it.url || "", n: it.note || "" }; render(); } } });
       pb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
       li.appendChild(pb);
     }
     var canDel = it.claimed ? mine : (isMaster || it.added_by === S.me);
     if (canDel) {
-      var tk = "di" + it.id, ta = !!armed[tk];
-      var tb = h("button", { type: "button", class: "dots trash" + (ta ? " armed" : ""), "aria-label": ta ? "Tap again to delete this gift" : "Delete this gift",
-        on: { click: function () { if (armed[tk]) removeItem(it); else arm(tk); } } });
-      tb.innerHTML = ta ? '<span style="font-size:12px;font-weight:700;line-height:1">Sure?</span>' : TRASH;
+            var tb = h("button", { type: "button", class: "dots trash", "aria-label": "Delete this gift",
+        on: { click: function () { S.dlg = { type: "del", itemId: it.id }; render(); } } });
+      tb.innerHTML = TRASH;
       li.appendChild(tb);
     }
     return li;
@@ -350,14 +366,34 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       box.appendChild(pf);
       m.appendChild(h("div", { class: "scrim" })); m.appendChild(box); return;
     }
+    if (d.type === "addnote") {
+      var kn = (S.kids.filter(function (k) { return k.id === d.kidId; })[0] || {}).name || "the";
+      box.appendChild(h("h2", { text: "Add this gift?" }));
+      box.appendChild(h("p", { class: "big", text: d.label }));
+      var ni = h("input", { type: "text", id: "an-n", placeholder: "Optional note (like a backup option)", "aria-label": "Note", value: d.n || "", maxlength: "120", autocomplete: "off" });
+      ni.addEventListener("input", function () { d.n = ni.value; });
+      box.appendChild(ni);
+      box.appendChild(h("p", { class: "dnote", text: "A note shows under the gift. Example: if it's out of stock, get the blue one." }));
+      box.appendChild(h("div", { class: "drow" }, btn("Add to " + kn + "'s list", "btn", function () { confirmAdd(d); }), btn("Cancel", "btn ghost", close)));
+      m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
+    }
     var it = itemById(d.itemId); if (!it) { S.dlg = null; return; }
+    if (d.type === "del") {
+      box.appendChild(h("h2", { text: "Delete this gift?" }));
+      box.appendChild(h("p", { class: "big", text: itemName(it) }));
+      box.appendChild(h("p", { class: "dnote", text: it.claimed ? "This was marked as bought by you. Deleting removes it from the list." : "This removes it from the list for everyone." }));
+      box.appendChild(h("div", { class: "drow" }, btn("Yes, delete", "btn danger", function () { S.dlg = null; render(); removeItem(it); }), btn("Keep it", "btn ghost", close)));
+      m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
+    }
     if (d.type === "edit") {
       box.appendChild(h("h2", { text: "Edit this gift" }));
       var el1 = h("input", { type: "text", id: "ed-l", placeholder: "Gift name (40 letters max)", "aria-label": "Gift name", value: d.l, maxlength: "40", autocomplete: "off" });
       var el2 = h("input", { type: "text", id: "ed-u", placeholder: "Gift link", "aria-label": "Gift link", value: d.u, inputmode: "url", autocapitalize: "off", autocomplete: "off" });
       el1.addEventListener("input", function () { d.l = el1.value; });
       el2.addEventListener("input", function () { d.u = el2.value; });
-      box.appendChild(el1); box.appendChild(el2);
+      var el3 = h("input", { type: "text", id: "ed-n", placeholder: "Optional note (like a backup option)", "aria-label": "Note", value: d.n || "", maxlength: "120", autocomplete: "off" });
+      el3.addEventListener("input", function () { d.n = el3.value; });
+      box.appendChild(el1); box.appendChild(el2); box.appendChild(el3);
       box.appendChild(h("div", { class: "drow" }, btn("Save", "btn", function () { saveEdit(it, d); }), btn("Cancel", "btn ghost", close)));
     } else if (d.type === "claim") {
       box.appendChild(h("h2", { text: "Get this for " + kidName(it) + "?" }));
@@ -414,7 +450,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       if (shown.length) { var ul = h("ul", { class: "items" }); shown.forEach(function (it) { ul.appendChild(buildItem(it)); }); inner.appendChild(ul); }
       else inner.appendChild(h("p", { class: "empty", text: mine.length ? "Everything here is bought." : "The list is empty! Add something you would love." }));
 
-      var d = drafts[k.id] || (drafts[k.id] = { l: "", u: "" });
+      var d = drafts[k.id] || (drafts[k.id] = { l: "", u: "", n: "" });
       var li1 = h("input", { type: "text", id: "l-" + k.id, placeholder: "Gift name (40 letters max)", "aria-label": "Gift idea for " + k.name, value: d.l, maxlength: "40", autocomplete: "off" });
       var ui = h("input", { type: "text", id: "u-" + k.id, placeholder: "Paste a gift link", "aria-label": "Gift link for " + k.name, value: d.u, inputmode: "url", autocapitalize: "off", autocomplete: "off" });
       li1.addEventListener("input", function () { d.l = li1.value; });
