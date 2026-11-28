@@ -116,7 +116,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
   <header class="top">
     <div class="title-row"><div><p class="eyebrow">Encababies</p><h1>Christmas <em>2026</em> Wish Lists</h1></div><figure class="polaroid"><img src="kids.jpg" alt="The kids on the couch" width="800" height="600"></figure></div>
     <div class="progress" id="progress"></div>
-    <div class="tools"><button class="pill" id="hideBtn" type="button" aria-pressed="false">Hide bought</button><button class="pill" id="editBtn" type="button" aria-pressed="false">Edit</button><div class="whoami" id="whoami"></div></div>
+    <div class="tools"><button class="pill" id="hideBtn" type="button" aria-pressed="false">Hide bought</button><div class="whoami" id="whoami"></div></div>
   </header>
   <nav class="chips" id="chips" aria-label="Pick a child"></nav>
   <main id="kids"></main>
@@ -295,7 +295,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     }
     if (okUrl) li.appendChild(h("a", { class: "viewlink", href: it.url, target: "_blank", rel: "noopener noreferrer", text: "View gift" }));
     var canEdit = isMaster || it.added_by === S.me;
-    if (S.edit && canEdit) {
+    if (canEdit) {
       var pb = h("button", { type: "button", class: "dots pen", "aria-label": "Edit this gift", on: { click: function () { S.dlg = { type: "edit", itemId: it.id, l: it.label || "", u: it.url || "" }; render(); } } });
       pb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
       li.appendChild(pb);
@@ -432,14 +432,12 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     if (S.writeErr) foot.appendChild(h("p", { class: "note warn", text: "That change didn't save. Check your connection and try again." }));
 
     $("hideBtn").setAttribute("aria-pressed", S.hide ? "true" : "false");
-    $("editBtn").setAttribute("aria-pressed", S.edit ? "true" : "false");
     renderModal();
     if (keep) { var el = $(keep.id); if (el) { el.focus(); try { if (keep.s != null) el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
   }
 
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.dlg && S.dlg.type !== "pick" && S.dlg.type !== "pw") { S.dlg = null; render(); } });
   $("hideBtn").addEventListener("click", function () { S.hide = !S.hide; render(); });
-  $("editBtn").addEventListener("click", function () { S.edit = !S.edit; armed = {}; render(); });
 
   (function snow() {
     var c = $("snow"), x = c.getContext && c.getContext("2d"), flakes = [], W = 0, H = 0;
