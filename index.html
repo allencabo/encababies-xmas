@@ -38,6 +38,11 @@ h1 em{font-style:normal;color:var(--gold)}
 .nlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:55vh;overflow-y:auto}
 .nitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:2px dotted var(--line);padding:12px 4px;font:inherit;color:var(--ink)}
 .nitem:first-child{border-top:0}
+.nitem:not(.unread){opacity:.6}
+.nitem.unread b{font-weight:700}
+.ntabs{display:flex;gap:8px}
+.ntab{flex:1;border:2px solid var(--line);background:#fff;border-radius:99px;min-height:40px;font:inherit;font-size:15px;font-weight:600;color:var(--muted)}
+.ntab.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .nitem .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:transparent}
 .nitem.unread .dot{background:var(--red)}
 .nitem b{display:block;font-weight:600;font-size:16px;line-height:1.3}
@@ -228,9 +233,15 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     if (m < 60) return m + "m ago"; var hr = Math.round(m / 60); if (hr < 24) return hr + "h ago"; return Math.round(hr / 24) + "d ago";
   }
   function openNotifs() {
-    S.dlg = { type: "notifs", list: S.notifs.map(function (n) { return Object.assign({}, n); }) };
-    render();
-    rpc("mark_seen").then(function () { S.notifs.forEach(function (n) { n.unread = false; }); render(); }).catch(function () {});
+    S.dlg = { type: "notifs", tab: "all" }; render();
+  }
+  function markRead(n) {
+    if (!n.unread) return; n.unread = false;
+    rpc("mark_read", { p_id: n.id }).catch(function () {});
+  }
+  function markAll() {
+    S.notifs.forEach(function (n) { n.unread = false; }); render();
+    rpc("mark_seen").catch(function () {});
   }
   function load() {
     if (!S.me) return Promise.resolve();
@@ -393,18 +404,24 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       m.appendChild(h("div", { class: "scrim" })); m.appendChild(box); return;
     }
     if (d.type === "notifs") {
+      var uc = unreadCount();
       box.appendChild(h("h2", { text: "Notifications \uD83D\uDD14" }));
-      if (!d.list.length) box.appendChild(h("p", { class: "dnote", text: "Nothing new yet. New gifts will show up here." }));
+      var tabs = h("div", { class: "ntabs" },
+        h("button", { type: "button", class: "ntab" + (d.tab === "all" ? " on" : ""), text: "All", on: { click: function () { d.tab = "all"; render(); } } }),
+        h("button", { type: "button", class: "ntab" + (d.tab === "unread" ? " on" : ""), text: "Unread" + (uc ? " (" + uc + ")" : ""), on: { click: function () { d.tab = "unread"; render(); } } }));
+      box.appendChild(tabs);
+      var shown = S.notifs.filter(function (n) { return d.tab === "all" || n.unread; });
+      if (!shown.length) box.appendChild(h("p", { class: "dnote", text: d.tab === "unread" ? "You're all caught up." : "Nothing new yet. New gifts will show up here." }));
       else {
         var nl = h("div", { class: "nlist" });
-        d.list.forEach(function (n) {
-          nl.appendChild(h("button", { type: "button", class: "nitem" + (n.unread ? " unread" : ""), on: { click: function () { S.dlg = null; S.filter = {}; S.filter[n.kid_id] = true; render(); window.scrollTo(0, 0); } } },
+        shown.forEach(function (n) {
+          nl.appendChild(h("button", { type: "button", class: "nitem" + (n.unread ? " unread" : ""), on: { click: function () { markRead(n); S.dlg = null; S.filter = {}; S.filter[n.kid_id] = true; render(); window.scrollTo(0, 0); } } },
             h("span", { class: "dot", "aria-hidden": "true" }),
             h("span", null, h("b", { text: notifText(n) }), h("small", { text: (n.label || "A gift") + " \u00B7 " + ago(n.created_at) }))));
         });
         box.appendChild(nl);
       }
-      box.appendChild(h("div", { class: "drow" }, btn("Close", "btn ghost", close)));
+      box.appendChild(h("div", { class: "drow" }, uc ? btn("Mark all as read", "btn", markAll) : null, btn("Close", "btn ghost", close)));
       m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
     }
     if (d.type === "addnote") {

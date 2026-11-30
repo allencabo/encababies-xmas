@@ -18,3 +18,14 @@ create or replace function public.my_notifications(p_who text, p_pw text) return
 create or replace function public.mark_seen(p_who text, p_pw text) returns boolean language plpgsql security definer set search_path = public, extensions as $$ begin if not check_adult(p_who,p_pw) then raise exception 'not allowed'; end if; update adults set last_seen = now() where name = p_who; return true; end $$;
 revoke all on function public.my_notifications(text,text), public.mark_seen(text,text) from public;
 grant execute on function public.my_notifications(text,text), public.mark_seen(text,text) to anon;
+-- Read/unread per notification. Run separately.
+-- 6
+create table if not exists public.event_reads (who text not null, event_id bigint not null, primary key (who, event_id));
+alter table public.event_reads enable row level security;
+revoke all on public.event_reads from anon, authenticated;
+-- 7
+create or replace function public.mark_read(p_id bigint, p_who text, p_pw text) returns boolean language plpgsql security definer set search_path = public, extensions as $$ begin if not check_adult(p_who,p_pw) then raise exception 'not allowed'; end if; insert into event_reads(who,event_id) values (p_who,p_id) on conflict do nothing; return true; end $$;
+revoke all on function public.mark_read(bigint,text,text) from public;
+grant execute on function public.mark_read(bigint,text,text) to anon;
+-- 8
+create or replace function public.my_notifications(p_who text, p_pw text) returns table(id bigint, kind text, kid_id text, label text, created_at timestamptz, unread boolean) language plpgsql security definer set search_path = public, extensions as $$ declare seen timestamptz; begin if not check_adult(p_who,p_pw) then raise exception 'not allowed'; end if; select a.last_seen into seen from adults a where a.name = p_who; return query select e.id, e.kind, e.kid_id, e.label, e.created_at, (e.created_at > seen and not exists (select 1 from event_reads r where r.who = p_who and r.event_id = e.id)) from events e where e.created_at > now() - interval '30 days' and ((e.kind = 'added' and e.by_who is distinct from p_who) or (e.kind = 'edited' and e.for_who = p_who and e.by_who is distinct from p_who)) order by e.created_at desc limit 40; end $$;
