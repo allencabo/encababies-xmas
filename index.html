@@ -36,9 +36,11 @@ h1 em{font-style:normal;color:var(--gold)}
 .bell{position:relative;border:3px solid #fff;background:transparent;color:#fff;border-radius:99px;width:48px;height:44px;display:grid;place-items:center;padding:0}
 .bell .badge{position:absolute;top:-8px;right:-6px;min-width:22px;height:22px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
 .nlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:55vh;overflow-y:auto}
-.nitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:2px dotted var(--line);padding:12px 4px;font:inherit;color:var(--ink)}
+.nitem{display:flex;gap:8px;align-items:center;width:100%;border-top:2px dotted var(--line);padding:6px 0}
+.nmain{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:0;padding:6px 4px;font:inherit;color:var(--ink)}
+.ntoggle{flex:none;background:none;border:0;color:var(--blue);font:inherit;font-size:14px;text-decoration:underline;padding:10px 6px;min-height:44px}
 .nitem:first-child{border-top:0}
-.nitem:not(.unread){opacity:.6}
+.nitem:not(.unread) .nmain{opacity:.6}
 .nitem.unread b{font-weight:700}
 .ntabs{display:flex;gap:8px}
 .ntab{flex:1;border:2px solid var(--line);background:#fff;border-radius:99px;min-height:40px;font:inherit;font-size:15px;font-weight:600;color:var(--muted)}
@@ -239,6 +241,10 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     if (!n.unread) return; n.unread = false;
     rpc("mark_read", { p_id: n.id }).catch(function () {});
   }
+  function markUnread(n) {
+    if (n.unread) return; n.unread = true; render();
+    rpc("mark_unread", { p_id: n.id }).catch(function () {});
+  }
   function markAll() {
     S.notifs.forEach(function (n) { n.unread = false; }); render();
     rpc("mark_seen").catch(function () {});
@@ -415,9 +421,11 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       else {
         var nl = h("div", { class: "nlist" });
         shown.forEach(function (n) {
-          nl.appendChild(h("button", { type: "button", class: "nitem" + (n.unread ? " unread" : ""), on: { click: function () { markRead(n); S.dlg = null; S.filter = {}; S.filter[n.kid_id] = true; render(); window.scrollTo(0, 0); } } },
-            h("span", { class: "dot", "aria-hidden": "true" }),
-            h("span", null, h("b", { text: notifText(n) }), h("small", { text: (n.label || "A gift") + " \u00B7 " + ago(n.created_at) }))));
+          nl.appendChild(h("div", { class: "nitem" + (n.unread ? " unread" : "") },
+            h("button", { type: "button", class: "nmain", on: { click: function () { markRead(n); S.dlg = null; S.filter = {}; S.filter[n.kid_id] = true; render(); window.scrollTo(0, 0); } } },
+              h("span", { class: "dot", "aria-hidden": "true" }),
+              h("span", null, h("b", { text: notifText(n) }), h("small", { text: (n.label || "A gift") + " \u00B7 " + ago(n.created_at) }))),
+            h("button", { type: "button", class: "ntoggle", text: n.unread ? "Mark read" : "Mark unread", on: { click: function () { if (n.unread) { markRead(n); render(); } else markUnread(n); } } })));
         });
         box.appendChild(nl);
       }
