@@ -42,6 +42,8 @@ h1 em{font-style:normal;color:var(--gold)}
 .nitem:first-child{border-top:0}
 .nitem:not(.unread) .nmain{opacity:.6}
 .nitem.unread b{font-weight:700}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.xbtn{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border:0;background:none;color:var(--muted);display:grid;place-items:center;border-radius:50%}
 .ntabs{display:flex;gap:8px}
 .ntab{flex:1;border:2px solid var(--line);background:#fff;border-radius:99px;min-height:40px;font:inherit;font-size:15px;font-weight:600;color:var(--muted)}
 .ntab.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -411,7 +413,9 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     }
     if (d.type === "notifs") {
       var uc = unreadCount();
-      box.appendChild(h("h2", { text: "Notifications \uD83D\uDD14" }));
+      var xb = h("button", { type: "button", class: "xbtn", "aria-label": "Close", on: { click: close } });
+      xb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      box.appendChild(h("div", { class: "dhead" }, h("h2", { text: "Notifications \uD83D\uDD14" }), xb));
       var tabs = h("div", { class: "ntabs" },
         h("button", { type: "button", class: "ntab" + (d.tab === "all" ? " on" : ""), text: "All", on: { click: function () { d.tab = "all"; render(); } } }),
         h("button", { type: "button", class: "ntab" + (d.tab === "unread" ? " on" : ""), text: "Unread" + (uc ? " (" + uc + ")" : ""), on: { click: function () { d.tab = "unread"; render(); } } }));
@@ -429,7 +433,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
         });
         box.appendChild(nl);
       }
-      box.appendChild(h("div", { class: "drow" }, uc ? btn("Mark all as read", "btn", markAll) : null, btn("Close", "btn ghost", close)));
+      if (uc) box.appendChild(h("div", { class: "drow" }, btn("Mark all as read", "btn", markAll)));
       m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
     }
     if (d.type === "addnote") {
