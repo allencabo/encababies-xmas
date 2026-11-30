@@ -48,7 +48,7 @@ h1 em{font-style:normal;color:var(--gold)}
 .ntab{flex:1;border:2px solid var(--line);background:#fff;border-radius:99px;min-height:40px;font:inherit;font-size:15px;font-weight:600;color:var(--muted)}
 .ntab.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .nitem .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:transparent}
-.nitem.unread .dot{background:var(--red)}
+.nitem.unread .dot{background:var(--accent)}
 .nitem b{display:block;font-weight:600;font-size:16px;line-height:1.3}
 .nitem small{display:block;color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
 .whoami{margin-left:auto;font-size:14px;color:#d7e6dd;text-align:right}
@@ -425,7 +425,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       else {
         var nl = h("div", { class: "nlist" });
         shown.forEach(function (n) {
-          nl.appendChild(h("div", { class: "nitem" + (n.unread ? " unread" : "") },
+          nl.appendChild(h("div", { class: "nitem c" + ((S.kids.filter(function (x) { return x.id === n.kid_id; })[0] || {}).family || 0) + (n.unread ? " unread" : "") },
             h("button", { type: "button", class: "nmain", on: { click: function () { markRead(n); S.dlg = null; S.filter = {}; S.filter[n.kid_id] = true; render(); window.scrollTo(0, 0); } } },
               h("span", { class: "dot", "aria-hidden": "true" }),
               h("span", null, h("b", { text: notifText(n) }), h("small", { text: (n.label || "A gift") + " \u00B7 " + ago(n.created_at) }))),
