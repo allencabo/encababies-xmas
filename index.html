@@ -291,7 +291,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
   var TRASH = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>';
 
   function buildItem(it) {
-    var mine = !!S.mine[it.id], isMaster = S.me === C.master;
+    var mine = !!S.mine[it.id];
     var body = h("div", { class: "body" });
     if (it.claimed) body.appendChild(h("div", { class: "claimtag done", text: mine ? "You bought this" : "Bought" }));
     var okUrl = /^https?:\/\//i.test(it.url || "");
@@ -311,13 +311,13 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       li.insertBefore(h("div", { class: "actions" }, h("div", { class: "actrow" }, b)), li.firstChild);
     }
     if (okUrl) li.appendChild(h("a", { class: "viewlink", href: it.url, target: "_blank", rel: "noopener noreferrer", text: "View" }));
-    var canEdit = isMaster || it.added_by === S.me;
+    var canEdit = it.added_by === S.me;
     if (canEdit) {
       var pb = h("button", { type: "button", class: "dots pen", "aria-label": "Edit this gift", on: { click: function () { S.dlg = { type: "edit", itemId: it.id, l: it.label || "", u: it.url || "", n: it.note || "" }; render(); } } });
       pb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
       li.appendChild(pb);
     }
-    var canDel = it.claimed ? mine : (isMaster || it.added_by === S.me);
+    var canDel = it.claimed ? mine : it.added_by === S.me;
     if (canDel) {
             var tb = h("button", { type: "button", class: "dots trash", "aria-label": "Delete this gift",
         on: { click: function () { S.dlg = { type: "del", itemId: it.id }; render(); } } });
