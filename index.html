@@ -33,6 +33,15 @@ h1 em{font-style:normal;color:var(--gold)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pill{border:3px solid #fff;background:transparent;color:#fff;border-radius:99px;padding:8px 16px;font-size:15px;font-weight:600;min-height:44px}
 .pill[aria-pressed="true"]{background:#fff;color:var(--bg)}
+.bell{position:relative;border:3px solid #fff;background:transparent;color:#fff;border-radius:99px;width:48px;height:44px;display:grid;place-items:center;padding:0}
+.bell .badge{position:absolute;top:-8px;right:-6px;min-width:22px;height:22px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
+.nlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:55vh;overflow-y:auto}
+.nitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:2px dotted var(--line);padding:12px 4px;font:inherit;color:var(--ink)}
+.nitem:first-child{border-top:0}
+.nitem .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:transparent}
+.nitem.unread .dot{background:var(--red)}
+.nitem b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+.nitem small{display:block;color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
 .whoami{margin-left:auto;font-size:14px;color:#d7e6dd;text-align:right}
 .whoami button{background:none;border:0;color:var(--gold);text-decoration:underline;padding:0;font-size:14px}
 nav.chips{position:sticky;top:0;z-index:5;margin:0 -16px;padding:10px 16px;background:var(--bg2);display:flex;gap:8px;overflow-x:auto;border-bottom:3px dashed rgba(255,255,255,.25);scrollbar-width:none}
@@ -119,7 +128,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
   <header class="top">
     <div class="title-row"><div><p class="eyebrow">Encababies</p><h1>Christmas <em>2026</em> Wish Lists</h1></div><figure class="polaroid"><img src="kids.jpg" alt="The kids on the couch" width="800" height="600"></figure></div>
     <div class="progress" id="progress"></div>
-    <div class="tools"><button class="pill" id="hideBtn" type="button" aria-pressed="false">Hide bought</button><div class="whoami" id="whoami"></div></div>
+    <div class="tools"><button class="pill" id="hideBtn" type="button" aria-pressed="false">Hide bought</button><span id="bellslot"></span><div class="whoami" id="whoami"></div></div>
   </header>
   <nav class="chips" id="chips" aria-label="Pick a child"></nav>
   <main id="kids"></main>
@@ -130,7 +139,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
 <script>
 (function () {
   var C = window.XMAS_CONFIG, ME_KEY = "xmas_me", PW_KEY = "xmas_pw";
-  var S = { kids: [], items: [], mine: {}, me: null, pw: null, filter: {}, hide: false, edit: false, dlg: null, loaded: false, offline: false, writeErr: false, formErr: null, pop: null };
+  var S = { notifs: [], notifOk: false, kids: [], items: [], mine: {}, me: null, pw: null, filter: {}, hide: false, edit: false, dlg: null, loaded: false, offline: false, writeErr: false, formErr: null, pop: null };
   try { S.me = localStorage.getItem(ME_KEY); S.pw = localStorage.getItem(PW_KEY); } catch (e) {}
   if (!C || C.adults.indexOf(S.me) < 0 || !S.pw) { S.me = null; S.pw = null; }
   var drafts = {}, armed = {}, busy = {};
@@ -209,13 +218,29 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
   function kidName(it) { var k = S.kids.filter(function (x) { return x.id === it.kid_id; })[0]; return k ? k.name : ""; }
   function itemName(it) { return it.label || slugTitle(it.url) || "this gift"; }
 
+  function unreadCount() { return S.notifs.filter(function (n) { return n.unread; }).length; }
+  function notifText(n) {
+    var k = S.kids.filter(function (x) { return x.id === n.kid_id; })[0], nm = k ? k.name : "someone";
+    return n.kind === "edited" ? "A gift you bought for " + nm + " was edited" : "New gift added for " + nm;
+  }
+  function ago(t) {
+    var m = Math.max(1, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+    if (m < 60) return m + "m ago"; var hr = Math.round(m / 60); if (hr < 24) return hr + "h ago"; return Math.round(hr / 24) + "d ago";
+  }
+  function openNotifs() {
+    S.dlg = { type: "notifs", list: S.notifs.map(function (n) { return Object.assign({}, n); }) };
+    render();
+    rpc("mark_seen").then(function () { S.notifs.forEach(function (n) { n.unread = false; }); render(); }).catch(function () {});
+  }
   function load() {
     if (!S.me) return Promise.resolve();
     return Promise.all([
       api("kids?select=*&order=sort"),
       api("items_public?select=*&order=created_at"),
-      rpc("my_claims")
+      rpc("my_claims"),
+      rpc("my_notifications").catch(function () { return null; })
     ]).then(function (r) {
+      if (Array.isArray(r[3])) { S.notifs = r[3]; S.notifOk = true; } else S.notifOk = false;
       S.kids = r[0].slice().sort(function (x, y) { var o = ["sulley", "finley", "ava", "mason", "norie", "nyles", "nia"]; var i = o.indexOf(x.id), j = o.indexOf(y.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || (x.sort || 0) - (y.sort || 0); }); S.items = r[1]; S.mine = {};
       r[2].forEach(function (x) { S.mine[x.id] = 1; });
       S.loaded = true; S.offline = false; render();
@@ -367,6 +392,21 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       box.appendChild(pf);
       m.appendChild(h("div", { class: "scrim" })); m.appendChild(box); return;
     }
+    if (d.type === "notifs") {
+      box.appendChild(h("h2", { text: "Notifications \uD83D\uDD14" }));
+      if (!d.list.length) box.appendChild(h("p", { class: "dnote", text: "Nothing new yet. New gifts will show up here." }));
+      else {
+        var nl = h("div", { class: "nlist" });
+        d.list.forEach(function (n) {
+          nl.appendChild(h("button", { type: "button", class: "nitem" + (n.unread ? " unread" : ""), on: { click: function () { S.dlg = null; S.filter = {}; S.filter[n.kid_id] = true; render(); window.scrollTo(0, 0); } } },
+            h("span", { class: "dot", "aria-hidden": "true" }),
+            h("span", null, h("b", { text: notifText(n) }), h("small", { text: (n.label || "A gift") + " \u00B7 " + ago(n.created_at) }))));
+        });
+        box.appendChild(nl);
+      }
+      box.appendChild(h("div", { class: "drow" }, btn("Close", "btn ghost", close)));
+      m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
+    }
     if (d.type === "addnote") {
       var kn = (S.kids.filter(function (k) { return k.id === d.kidId; })[0] || {}).name || "the";
       box.appendChild(h("h2", { text: "Add this gift?" }));
@@ -422,6 +462,14 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     );
     var wh = $("whoami"); wh.replaceChildren();
     if (S.me) { wh.appendChild(document.createTextNode("Hi, " + S.me + " ")); wh.appendChild(btn("Not you?", "", function () { signOut(); })); }
+
+    var bs = $("bellslot"); bs.replaceChildren();
+    if (S.me && S.notifOk) {
+      var bb = h("button", { type: "button", class: "bell", "aria-label": unreadCount() ? unreadCount() + " new notifications" : "Notifications", on: { click: openNotifs } });
+      bb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></svg>';
+      if (unreadCount()) bb.appendChild(h("span", { class: "badge", text: unreadCount() > 9 ? "9+" : String(unreadCount()) }));
+      bs.appendChild(bb);
+    }
 
     var chips = $("chips"); chips.replaceChildren();
     var anyF = Object.keys(S.filter).length > 0;
