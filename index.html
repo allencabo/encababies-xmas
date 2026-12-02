@@ -171,6 +171,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     opt = opt || {};
     var hd = { apikey: C.key, "Content-Type": "application/json" };
     if (C.key.indexOf("eyJ") === 0) hd.Authorization = "Bearer " + C.key;
+    if (C.schema) { hd["Accept-Profile"] = C.schema; hd["Content-Profile"] = C.schema; }
     opt.headers = Object.assign(hd, opt.headers || {});
     return fetch(C.url + "/rest/v1/" + path, opt).then(function (r) { if (!r.ok) return r.text().then(function (t) { var e = new Error(r.status); e.status = r.status; e.text = t; throw e; }); return r.json(); });
   }
