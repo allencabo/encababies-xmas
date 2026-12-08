@@ -101,6 +101,7 @@ ul.items{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:co
 .item .dots.pen{order:3;border:0;background:none;width:32px;margin-left:-2px;min-height:48px;display:grid;place-items:center;color:var(--muted)}
 .item .dots.trash{order:4;border:0;background:none;width:32px;margin-left:-6px;min-height:48px;display:grid;place-items:center}
 .item .dots.trash.armed{background:#fff0f1;border-radius:12px;color:var(--red)}
+.gotbar{display:block;width:100%;margin-top:6px;background:none;border:0;border-top:2px dotted var(--line);padding:12px 0 6px;font:inherit;font-size:15px;font-weight:600;color:var(--blue);text-align:left;min-height:44px}
 .empty{margin:14px 0 4px;color:var(--muted);font-size:16px;text-align:center}
 form.add{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;padding-top:14px;border-top:3px dashed var(--line)}
 input[type="text"],input[type="password"]{width:100%;min-height:48px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:#fff}
@@ -148,7 +149,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
 <script>
 (function () {
   var C = window.XMAS_CONFIG, ME_KEY = "xmas_me", PW_KEY = "xmas_pw";
-  var S = { notifs: [], notifOk: false, kids: [], items: [], mine: {}, me: null, pw: null, filter: {}, hide: false, edit: false, dlg: null, loaded: false, offline: false, writeErr: false, formErr: null, pop: null };
+  var S = { notifs: [], notifOk: false, kids: [], items: [], mine: {}, me: null, pw: null, filter: {}, hide: false, cardHide: {}, edit: false, dlg: null, loaded: false, offline: false, writeErr: false, formErr: null, pop: null };
   try { S.me = localStorage.getItem(ME_KEY); S.pw = localStorage.getItem(PW_KEY); } catch (e) {}
   if (!C || C.adults.indexOf(S.me) < 0 || !S.pw) { S.me = null; S.pw = null; }
   var drafts = {}, armed = {}, busy = {};
@@ -520,14 +521,22 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       var mine = S.items.filter(function (i) { return i.kid_id === k.id; });
       var b = mine.filter(function (i) { return i.claimed; }).length;
       var done = mine.length > 0 && b === mine.length;
-      var shown = S.hide ? mine.filter(function (i) { return !i.claimed; }) : mine;
+      var open = mine.filter(function (i) { return !i.claimed; }), got = mine.filter(function (i) { return i.claimed; });
+      var hideGot = S.cardHide[k.id] !== undefined ? S.cardHide[k.id] : S.hide;
       var head = h("div", { class: "kid-head" },
         h("div", { class: "kid-title" }, h("span", { class: "avatar init", "aria-hidden": "true", text: (k.name || "?").charAt(0).toUpperCase() }), h("h2", { text: k.name })),
         h("span", { class: "count", text: mine.length ? (done ? "All bought" : b + " of " + mine.length + " bought") : "" }));
       var sec = h("section", { class: "kid c" + k.family, id: "kid-" + k.id, "aria-label": k.name }, head);
       var inner = h("div", { class: "kid-body" }); sec.appendChild(inner);
-      if (shown.length) { var ul = h("ul", { class: "items" }); shown.forEach(function (it) { ul.appendChild(buildItem(it)); }); inner.appendChild(ul); }
-      else inner.appendChild(h("p", { class: "empty", text: mine.length ? "Everything here is bought." : "The list is empty! Add something you would love." }));
+      if (open.length) { var ul = h("ul", { class: "items" }); open.forEach(function (it) { ul.appendChild(buildItem(it)); }); inner.appendChild(ul); }
+      else if (!mine.length) inner.appendChild(h("p", { class: "empty", text: "The list is empty! Add something you would love." }));
+      else if (hideGot) inner.appendChild(h("p", { class: "empty", text: "Everything here is bought." }));
+      if (got.length) {
+        inner.appendChild(h("button", { type: "button", class: "gotbar", "aria-expanded": hideGot ? "false" : "true",
+          text: (hideGot ? "Show" : "Hide") + " bought (" + got.length + ")",
+          on: { click: function () { S.cardHide[k.id] = !hideGot; render(); } } }));
+        if (!hideGot) { var ul2 = h("ul", { class: "items" }); got.forEach(function (it) { ul2.appendChild(buildItem(it)); }); inner.appendChild(ul2); }
+      }
 
       var d = drafts[k.id] || (drafts[k.id] = { l: "", u: "", n: "" });
       var li1 = h("input", { type: "text", id: "l-" + k.id, placeholder: "Gift name (40 letters max)", "aria-label": "Gift idea for " + k.name, value: d.l, maxlength: "40", autocomplete: "off" });
@@ -552,7 +561,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
   }
 
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.dlg && S.dlg.type !== "pick" && S.dlg.type !== "pw") { S.dlg = null; render(); } });
-  $("hideBtn").addEventListener("click", function () { S.hide = !S.hide; render(); });
+  $("hideBtn").addEventListener("click", function () { S.hide = !S.hide; S.cardHide = {}; render(); });
 
   (function snow() {
     var c = $("snow"), x = c.getContext && c.getContext("2d"), flakes = [], W = 0, H = 0;
