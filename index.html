@@ -90,6 +90,7 @@ ul.items{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:co
 .item .actions{order:-1;flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px}
 .actrow{display:flex;gap:6px;align-items:center}
 .chk{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--green);background:#fff;color:rgba(47,125,74,.35);display:grid;place-items:center;padding:0;cursor:pointer}
+.chk:disabled{cursor:default;opacity:.45}
 .chk svg{width:18px;height:18px}
 .chk.on{color:#fff;border-color:var(--green);background:linear-gradient(#f6b92b,#f6b92b) center/4px 100% no-repeat,linear-gradient(#f6b92b,#f6b92b) center/100% 4px no-repeat,var(--green)}
 .chk.on svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
@@ -356,6 +357,10 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
         on: { click: function () { S.dlg = { type: it.claimed ? "undo" : "claim", itemId: it.id }; render(); } } });
       b.innerHTML = CHK;
       li.insertBefore(h("div", { class: "actions" }, h("div", { class: "actrow" }, b)), li.firstChild);
+    } else if (it.claimed) {
+      var db = h("button", { type: "button", class: "chk on", disabled: true, "aria-label": "Already bought by someone else", title: "Already bought" });
+      db.innerHTML = CHK;
+      li.insertBefore(h("div", { class: "actions" }, h("div", { class: "actrow" }, db)), li.firstChild);
     }
     if (okUrl) li.appendChild(h("a", { class: "viewlink", href: it.url, target: "_blank", rel: "noopener noreferrer", text: "View" }));
     var canEdit = it.added_by === S.me;
