@@ -88,7 +88,6 @@ ul.items{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:co
 .claimtag{display:inline-block;margin:0 0 4px;font-size:14px;font-weight:600;color:#7a4b00;background:#fff1c9;border-radius:99px;padding:2px 10px;align-self:flex-start}
 .claimtag.done{background:#dcf1e3;color:#14663a}
 .item .actions{order:-1;flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px}
-.item .actions.ph{width:36px;height:36px}
 .actrow{display:flex;gap:6px;align-items:center}
 .chk{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--green);background:#fff;color:rgba(47,125,74,.35);display:grid;place-items:center;padding:0;cursor:pointer}
 .chk svg{width:18px;height:18px}
@@ -357,7 +356,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
         on: { click: function () { S.dlg = { type: it.claimed ? "undo" : "claim", itemId: it.id }; render(); } } });
       b.innerHTML = CHK;
       li.insertBefore(h("div", { class: "actions" }, h("div", { class: "actrow" }, b)), li.firstChild);
-    } else li.insertBefore(h("div", { class: "actions ph", "aria-hidden": "true" }), li.firstChild);
+    }
     if (okUrl) li.appendChild(h("a", { class: "viewlink", href: it.url, target: "_blank", rel: "noopener noreferrer", text: "View" }));
     var canEdit = it.added_by === S.me;
     if (canEdit) {
