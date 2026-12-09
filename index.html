@@ -377,7 +377,7 @@ body[data-area="landing"] #kids,body[data-area="santa"] #kids,body[data-area="la
         pb.appendChild(h("p", { class: "pk" }, "You drew ", h("b", { text: S.pick }), " \uD83C\uDF81"));
         var prow = h("div", { class: "prow" });
         if (S.santaOnly) prow.appendChild(btn("Show everyone's lists", "btn", function () { S.santaOnly = null; render(); window.scrollTo(0, 0); }));
-        else prow.appendChild(btn("Only show " + S.pick + "'s list", "btn", function () { S.santaOnly = S.pick; render(); window.scrollTo(0, 0); }));
+        else prow.appendChild(btn("Show " + S.pick + "'s list", "btn", function () { S.santaOnly = S.pick; render(); window.scrollTo(0, 0); }));
         prow.appendChild(btn("Change", "btn ghost", function () { S.dlg = { type: "pickperson" }; render(); }));
         pb.appendChild(prow);
       } else {
