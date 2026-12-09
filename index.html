@@ -160,7 +160,7 @@ body[data-area="landing"] #kids,body[data-area="santa"] #kids,body[data-area="la
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="top">
-    <div class="title-row"><div><p class="eyebrow" id="eyebrow">Encababies</p><h1 id="h1">Christmas <em>2026</em> Wish Lists</h1></div><figure class="polaroid"><img src="kids.jpg" alt="The kids on the couch" width="800" height="600"></figure></div>
+    <div class="title-row"><div><p class="eyebrow" id="eyebrow">Encababies</p><h1 id="h1">Christmas <em>2026</em> Wish Lists</h1></div><figure class="polaroid"><img id="pimg" src="family.jpg" alt="The whole Encabo family by the tree" width="800" height="600"></figure></div>
     <div class="progress" id="progress"></div>
     <div class="tools"><button class="pill" id="homeBtn" type="button" aria-label="Back to lists"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Lists</span></button><div class="whoami" id="whoami"></div><span id="bellslot"></span></div>
   </header>
@@ -693,6 +693,8 @@ body[data-area="landing"] #kids,body[data-area="santa"] #kids,body[data-area="la
     var A = S.area || "landing";
     document.body.setAttribute("data-area", A);
     $("eyebrow").textContent = A === "santa" ? "Encabo's" : A === "kids" ? "Encababies" : "Encabo family";
+    var pi = $("pimg"), want = A === "kids" ? "kids.jpg" : "family.jpg";
+    if (pi && pi.getAttribute("src") !== want) { pi.setAttribute("src", want); pi.alt = A === "kids" ? "The kids on the couch" : "The whole Encabo family by the tree"; }
     $("h1").innerHTML = A === "santa" ? "Secret <em>Santa</em> 2026" : A === "kids" ? "Christmas <em>2026</em> Wish Lists" : "Christmas <em>2026</em>";
 
     var total = S.items.length, got = S.items.filter(function (i) { return i.claimed; }).length;
