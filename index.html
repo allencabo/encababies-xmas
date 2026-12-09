@@ -622,7 +622,7 @@ body[data-area="landing"] #kids,body[data-area="santa"] #kids,body[data-area="la
       box.appendChild(h("h2", { text: "Who did you draw? \uD83C\uDF81" }));
       box.appendChild(h("p", { class: "dnote", text: "Only you can see this." }));
       var pn = h("div", { class: "names" });
-      C.adults.forEach(function (a) { if (a !== S.me) pn.appendChild(btn(a, "btn", function () { setPick(a); })); });
+      ["Brian", "Justine", "Jason", "Thea", "Allen"].concat(C.adults).filter(function (a, i, arr) { return a !== S.me && C.adults.indexOf(a) > -1 && arr.indexOf(a) === i; }).forEach(function (a) { pn.appendChild(btn(a, "btn", function () { setPick(a); })); });
       box.appendChild(pn);
       box.appendChild(h("div", { class: "drow" }, S.pick ? btn("Clear my pick", "btn ghost", function () { setPick(""); }) : null, btn("Cancel", "btn ghost", close)));
       m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
