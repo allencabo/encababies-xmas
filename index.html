@@ -130,6 +130,29 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
 @media(min-width:860px){.wrap{max-width:1040px}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:26px}}
 @media(min-width:600px){.polaroid{width:170px;padding:8px}}
 @media(min-width:480px){h1{font-size:54px}}
+#landing,#santa,#homeBtn{display:none}
+body[data-area="landing"] #landing{display:flex;flex-direction:column;gap:16px;margin-top:40px}
+body[data-area="santa"] #santa{display:flex;flex-direction:column;gap:20px;max-width:640px}
+body[data-area="kids"] #homeBtn,body[data-area="santa"] #homeBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 20px 8px 16px}
+body[data-area="landing"] #kids,body[data-area="santa"] #kids,body[data-area="landing"] .progress,body[data-area="santa"] .progress,body[data-area="landing"] #hideBtn,body[data-area="santa"] #hideBtn,body[data-area="landing"] #bellslot,body[data-area="santa"] #bellslot,body[data-area="landing"] #chips,body[data-area="santa"] #chips{display:none!important}
+.landcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:8px solid var(--accent);border-radius:22px;padding:18px 16px;box-shadow:0 6px 0 rgba(0,0,0,.25);font:inherit;color:var(--ink);min-height:92px;cursor:pointer}
+.lcicon{font-size:40px;line-height:1}
+.lctext{flex:1;min-width:0;display:flex;flex-direction:column}
+.lctext b{font-family:var(--font-display);font-size:28px;line-height:1.05;color:var(--accent)}
+.lctext small{color:var(--muted);font-size:15px;margin-top:4px}
+.lcgo{font-size:36px;color:var(--muted);line-height:1}
+@media(min-width:860px){body[data-area="landing"] #landing{flex-direction:row;align-items:stretch;gap:24px}body[data-area="landing"] .landcard{flex:1 1 0;min-width:0;min-height:260px;padding:32px 24px;flex-direction:column;justify-content:center;text-align:center;gap:10px;position:relative;overflow:hidden;background:radial-gradient(circle at 85% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),var(--surface);transition:transform .18s ease,box-shadow .18s ease}body[data-area="landing"] .landcard .lcicon{font-size:84px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12));transition:transform .18s ease}body[data-area="landing"] .landcard .lctext{flex:none;align-items:center}body[data-area="landing"] .landcard .lctext b{font-size:38px}body[data-area="landing"] .landcard .lctext small{font-size:17px;margin-top:6px}body[data-area="landing"] .landcard .lcgo{display:none}body[data-area="landing"] .landcard:hover{transform:translateY(-4px);box-shadow:0 10px 0 rgba(0,0,0,.25)}body[data-area="landing"] .landcard:hover .lcicon{transform:scale(1.08) rotate(-4deg)}body[data-area="landing"] .landcard:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(0,0,0,.25)}body[data-area="landing"] .wrap{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column}body[data-area="landing"] #landing{margin-top:auto;margin-bottom:auto;padding-bottom:40px}}
+@media(min-width:860px){body[data-area="santa"] #santa{max-width:680px;margin-left:auto;margin-right:auto}}
+.stabs{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.14);border-radius:99px;margin-bottom:-4px}
+.stabs .ntab{flex:1;min-height:46px;border:0;background:transparent;color:#d7e6dd;border-radius:99px;font:inherit;font-size:16px;font-weight:600}
+.stabs .ntab.on{background:#fff;color:var(--bg2);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.pickbox{background:var(--surface);border-radius:22px;padding:14px 16px;box-shadow:0 6px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
+.pickbox .pk{margin:0;font-size:19px}
+.pickbox .prow{display:flex;gap:8px;flex-wrap:wrap}
+.pickbox .btn{--accent:var(--green);flex:1;min-width:130px}
+.pickbox .dnote{margin:0;color:var(--muted);font-size:14px}
+.topbtn{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:44px;padding:0 16px;font:inherit;font-weight:600;color:var(--muted);align-self:flex-start}
+.topbtn.on{background:#fff1c9;border-color:var(--gold);color:#7a4b00}
 .pwrap{position:relative}.pwrap input{padding-right:48px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;opacity:.55;cursor:pointer;padding:8px;line-height:1}
 </style>
 </head>
@@ -137,11 +160,13 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="top">
-    <div class="title-row"><div><p class="eyebrow">Encababies</p><h1>Christmas <em>2026</em> Wish Lists</h1></div><figure class="polaroid"><img src="kids.jpg" alt="The kids on the couch" width="800" height="600"></figure></div>
+    <div class="title-row"><div><p class="eyebrow" id="eyebrow">Encababies</p><h1 id="h1">Christmas <em>2026</em> Wish Lists</h1></div><figure class="polaroid"><img src="kids.jpg" alt="The kids on the couch" width="800" height="600"></figure></div>
     <div class="progress" id="progress"></div>
-    <div class="tools"><button class="pill" id="hideBtn" type="button" aria-pressed="false">Hide bought</button><div class="whoami" id="whoami"></div><span id="bellslot"></span></div>
+    <div class="tools"><button class="pill" id="homeBtn" type="button" aria-label="Back to lists"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Lists</span></button><div class="whoami" id="whoami"></div><span id="bellslot"></span></div>
   </header>
   <nav class="chips" id="chips" aria-label="Pick a child"></nav>
+  <section id="landing" aria-label="Choose a list"></section>
+  <section id="santa" aria-label="Secret Santa lists"></section>
   <main id="kids"></main>
   <div id="foot"></div>
   <div id="modal"></div>
@@ -150,7 +175,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
 <script>
 (function () {
   var C = window.XMAS_CONFIG, ME_KEY = "xmas_me", PW_KEY = "xmas_pw";
-  var S = { notifs: [], notifOk: false, kids: [], items: [], mine: {}, me: null, pw: null, filter: {}, hide: false, cardHide: {}, edit: false, dlg: null, loaded: false, offline: false, writeErr: false, formErr: null, pop: null };
+  var S = { area: "", santaTab: "all", santaOnly: null, santa: [], santaOk: false, pick: null, notifs: [], notifOk: false, kids: [], items: [], mine: {}, me: null, pw: null, filter: {}, hide: false, cardHide: {}, edit: false, dlg: null, loaded: false, offline: false, writeErr: false, formErr: null, pop: null };
   try { S.me = localStorage.getItem(ME_KEY); S.pw = localStorage.getItem(PW_KEY); } catch (e) {}
   if (!C || C.adults.indexOf(S.me) < 0 || !S.pw) { S.me = null; S.pw = null; }
   var drafts = {}, armed = {}, busy = {};
@@ -254,14 +279,154 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
     S.notifs.forEach(function (n) { n.unread = false; }); render();
     rpc("mark_seen").catch(function () {});
   }
+  /* ---------- area routing ---------- */
+  function areaFromHash() { var x = (location.hash || "").replace("#", ""); return x === "kids" || x === "santa" ? x : ""; }
+  function go(a) { location.hash = a || ""; }
+  S.area = areaFromHash();
+  window.addEventListener("hashchange", function () { S.area = areaFromHash(); S.santaOnly = null; S.santaTab = "all"; S.dlg = null; render(); window.scrollTo(0, 0); });
+
+  /* ---------- Secret Santa ---------- */
+  var PEN = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
+  function santaById(id) { return S.santa.filter(function (i) { return i.id === id; })[0]; }
+  function santaAddStart() {
+    var d = drafts.santa || {}, label = (d.l || "").trim(), url = (d.u || "").trim();
+    if (!url && label) { var pl = parseLine(label); if (pl.url) { url = pl.url; label = pl.label; } }
+    if (url) { var pu = parseLine(url); if (pu.url) url = pu.url; }
+    if (!label && url) label = slugTitle(url);
+    if (!label && !url) { S.formErr = "santa"; render(); toast("Paste a gift link to add it to your list."); var fu = $("su-me"); if (fu) fu.focus(); return; }
+    if (url) {
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      try { new URL(url); } catch (e) { S.formErr = "santa"; render(); toast("That link doesn't look right. Check it and try again."); return; }
+      if (!label) label = store(url).name + " gift";
+    }
+    S.formErr = null; S.dlg = { type: "santaadd", label: label.slice(0, 40), url: url, n: "", top: false }; render();
+  }
+  function confirmSantaAdd(d) {
+    var note = (d.n || "").trim().slice(0, 120);
+    S.dlg = null; drafts.santa = { l: "", u: "" }; render();
+    run("santaadd", function () {
+      return rpc("santa_add", { p_label: d.label, p_url: d.url, p_note: note, p_top: !!d.top }).then(function () { toast("Gift added"); }).then(load);
+    });
+  }
+  function saveSantaEdit(it, d) {
+    var label = (d.l || "").trim(), url = (d.u || "").trim(), note = (d.n || "").trim().slice(0, 120);
+    if (url) { var pu = parseLine(url); if (pu.url) url = pu.url; if (!/^https?:\/\//i.test(url)) url = "https://" + url; try { new URL(url); } catch (e) { toast("That link doesn't look right."); return; } }
+    if (!label) label = slugTitle(url) || (url ? store(url).name + " gift" : "");
+    if (!label) { toast("Add a gift name or link."); return; }
+    S.dlg = null; render();
+    run("s" + it.id, function () {
+      return rpc("santa_update", { p_id: it.id, p_label: label.slice(0, 40), p_url: url, p_note: note, p_top: !!d.top }).then(function () { toast("Gift updated"); }).then(load);
+    });
+  }
+  function removeSanta(it) {
+    S.dlg = null; S.santa = S.santa.filter(function (x) { return x.id !== it.id; }); render();
+    run("s" + it.id, function () { return rpc("santa_remove", { p_id: it.id }).then(function () { toast("Gift removed"); }).then(load); });
+  }
+  function setPick(name) {
+    S.pick = name || null; S.santaOnly = name || null; S.santaTab = "all"; S.dlg = null; render(); window.scrollTo(0, 0);
+    run("pick", function () { return rpc("santa_set_pick", { p_person: name || "" }).then(load); });
+  }
+  function santaOrder() {
+    var order = [];
+    if (S.pick && C.adults.indexOf(S.pick) > -1 && S.pick !== S.me) order.push(S.pick);
+    C.adults.forEach(function (n) { if (n !== S.me && order.indexOf(n) < 0) order.push(n); });
+    return order;
+  }
+  function buildSantaItem(it) {
+    var mineIt = it.owner === S.me;
+    var okUrl = /^https?:\/\//i.test(it.url || ""), st = okUrl ? store(it.url) : null;
+    var body = h("div", { class: "body" });
+    if (it.top) body.appendChild(h("div", { class: "claimtag", text: "\u2605 Top pick" }));
+    body.appendChild(h("span", { class: "label", text: it.label || slugTitle(it.url) || (st ? st.name + " gift" : "Gift") }));
+    if (st) body.appendChild(h("div", { class: "linkrow" }, h("span", { class: "store s-" + st.key, text: st.name })));
+    if (it.note) body.appendChild(h("div", { class: "gnote", text: it.note }));
+    var li = h("li", { class: "item" }, body);
+    if (okUrl) li.appendChild(h("a", { class: "viewlink", href: it.url, target: "_blank", rel: "noopener noreferrer", text: "View" }));
+    if (mineIt) {
+      var pb = h("button", { type: "button", class: "dots pen", "aria-label": "Edit this gift", on: { click: function () { S.dlg = { type: "santaedit", itemId: it.id, l: it.label || "", u: it.url || "", n: it.note || "", top: !!it.top }; render(); } } });
+      pb.innerHTML = PEN; li.appendChild(pb);
+      var tb = h("button", { type: "button", class: "dots trash", "aria-label": "Delete this gift", on: { click: function () { S.dlg = { type: "santadel", itemId: it.id }; render(); } } });
+      tb.innerHTML = TRASH; li.appendChild(tb);
+    }
+    return li;
+  }
+  function renderLanding() {
+    var el = $("landing"); el.replaceChildren();
+    function card(icon, title, sub, area, cls) {
+      return h("button", { type: "button", class: "landcard " + cls, on: { click: function () { go(area); } } },
+        h("span", { class: "lcicon", "aria-hidden": "true", text: icon }),
+        h("span", { class: "lctext" }, h("b", { text: title }), h("small", { text: sub })),
+        h("span", { class: "lcgo", "aria-hidden": "true", text: "\u203A" }));
+    }
+    if (!S.me) return;
+    el.appendChild(card("\uD83C\uDF84", "Encababies Wish Lists", "Gift lists for the kids", "kids", "c0"));
+    el.appendChild(card("\uD83C\uDF81", "Encabo's Secret Santa", S.loaded && !S.santaOk ? "Not set up yet" : "Gift lists for the grown-ups", "santa", "c3"));
+  }
+  function renderSanta() {
+    var el = $("santa"); el.replaceChildren();
+    if (!S.me) return;
+    if (S.loaded && !S.santaOk) { el.appendChild(h("p", { class: "note warn", text: "The Secret Santa lists aren't set up yet. Check back soon." })); return; }
+    var tabs = h("div", { class: "stabs", role: "tablist" },
+      h("button", { type: "button", role: "tab", "aria-selected": S.santaTab !== "mine" ? "true" : "false", class: "ntab" + (S.santaTab !== "mine" ? " on" : ""), text: "Everyone's lists", on: { click: function () { S.santaTab = "all"; render(); window.scrollTo(0, 0); } } }),
+      h("button", { type: "button", role: "tab", "aria-selected": S.santaTab === "mine" ? "true" : "false", class: "ntab" + (S.santaTab === "mine" ? " on" : ""), text: "My list", on: { click: function () { S.santaTab = "mine"; render(); window.scrollTo(0, 0); } } }));
+    el.appendChild(tabs);
+    if (S.santaTab !== "mine") {
+      var pb = h("div", { class: "pickbox" });
+      if (S.pick) {
+        pb.appendChild(h("p", { class: "pk" }, "You drew ", h("b", { text: S.pick }), " \uD83C\uDF81"));
+        var prow = h("div", { class: "prow" });
+        if (S.santaOnly) prow.appendChild(btn("Show everyone's lists", "btn", function () { S.santaOnly = null; render(); window.scrollTo(0, 0); }));
+        else prow.appendChild(btn("Only show " + S.pick + "'s list", "btn", function () { S.santaOnly = S.pick; render(); window.scrollTo(0, 0); }));
+        prow.appendChild(btn("Change", "btn ghost", function () { S.dlg = { type: "pickperson" }; render(); }));
+        pb.appendChild(prow);
+      } else {
+        pb.appendChild(h("p", { class: "pk", text: "Who did you draw?" }));
+        pb.appendChild(h("div", { class: "prow" }, btn("Pick my person", "btn", function () { S.dlg = { type: "pickperson" }; render(); })));
+      }
+      pb.appendChild(h("p", { class: "dnote", text: "Only you can see who you picked." }));
+      el.appendChild(pb);
+    }
+    var names = S.santaTab === "mine" ? [S.me] : (S.santaOnly && S.santaOnly !== S.me ? [S.santaOnly] : santaOrder());
+    names.forEach(function (name) {      var ci = Math.max(0, C.adults.indexOf(name)) % 4, isMe = name === S.me, isPick = name === S.pick;
+      var list = S.santa.filter(function (o) { return o.owner === name; }).sort(function (a, b) { return (b.top ? 1 : 0) - (a.top ? 1 : 0) || String(a.created_at).localeCompare(String(b.created_at)); });
+      var cnt = [isPick ? "Your person" : isMe ? "Your list" : "", list.length ? list.length + (list.length === 1 ? " gift" : " gifts") : ""].filter(Boolean).join(" \u00B7 ");
+      var head = h("div", { class: "kid-head" },
+        h("div", { class: "kid-title" }, h("span", { class: "avatar init", "aria-hidden": "true", text: name.charAt(0).toUpperCase() }), h("h2", { text: name })),
+        h("span", { class: "count", text: cnt }));
+      var sec = h("section", { class: "kid c" + ci, id: "santa-" + name, "aria-label": name + "'s list" }, head);
+      var inner = h("div", { class: "kid-body" }); sec.appendChild(inner);
+      if (list.length) { var ul = h("ul", { class: "items" }); list.forEach(function (it) { ul.appendChild(buildSantaItem(it)); }); inner.appendChild(ul); }
+      else inner.appendChild(h("p", { class: "empty", text: isMe ? "Your list is empty! Add something you would love." : "Nothing here yet." }));
+      if (isMe) {
+        var d = drafts.santa || (drafts.santa = { l: "", u: "" });
+        var li1 = h("input", { type: "text", id: "sl-me", placeholder: "Gift name (40 letters max)", "aria-label": "Gift idea", value: d.l, maxlength: "40", autocomplete: "off" });
+        var ui = h("input", { type: "text", id: "su-me", placeholder: "Paste a gift link", "aria-label": "Gift link", value: d.u, inputmode: "url", autocapitalize: "off", autocomplete: "off" });
+        li1.addEventListener("input", function () { d.l = li1.value; });
+        ui.addEventListener("input", function () { d.u = ui.value; ui.classList.remove("err"); S.formErr = null; });
+        if (S.formErr === "santa") ui.classList.add("err");
+        var f = h("form", { class: "add", novalidate: true }, li1, ui, h("button", { class: "btn", type: "submit", text: "Add to my list" }));
+        f.addEventListener("submit", function (e) { e.preventDefault(); santaAddStart(); });
+        inner.appendChild(f);
+      }
+      el.appendChild(sec);
+    });
+  }
+  function topToggle(d) {
+    return h("button", { type: "button", class: "topbtn" + (d.top ? " on" : ""), "aria-pressed": d.top ? "true" : "false", on: { click: function () { d.top = !d.top; render(); } }, text: d.top ? "\u2605 Top pick" : "\u2606 Mark as a top pick" });
+  }
+
   function load() {
     if (!S.me) return Promise.resolve();
     return Promise.all([
       api("kids?select=*&order=sort"),
       api("items_public?select=*&order=created_at"),
       rpc("my_claims"),
-      rpc("my_notifications").catch(function () { return null; })
+      rpc("my_notifications").catch(function () { return null; }),
+      rpc("santa_list").catch(function () { return null; }),
+      rpc("santa_get_pick").catch(function () { return null; })
     ]).then(function (r) {
+      if (Array.isArray(r[4])) { S.santa = r[4]; S.santaOk = true; } else S.santaOk = false;
+      S.pick = (typeof r[5] === "string" && r[5]) ? r[5] : null;
       if (Array.isArray(r[3])) { S.notifs = r[3]; S.notifOk = true; } else S.notifOk = false;
       S.kids = r[0].slice().sort(function (x, y) { var o = ["sulley", "finley", "ava", "mason", "norie", "nyles", "nia"]; var i = o.indexOf(x.id), j = o.indexOf(y.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || (x.sort || 0) - (y.sort || 0); }); S.items = r[1]; S.mine = {};
       r[2].forEach(function (x) { S.mine[x.id] = 1; });
@@ -443,6 +608,42 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       if (uc) box.appendChild(h("div", { class: "drow" }, btn("Mark all as read", "btn", markAll)));
       m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
     }
+    if (d.type === "santaadd") {
+      box.appendChild(h("h2", { text: "Add this gift?" }));
+      box.appendChild(h("p", { class: "big", text: d.label }));
+      var sn = h("input", { type: "text", id: "sa-n", placeholder: "Optional note", "aria-label": "Note", value: d.n || "", maxlength: "120", autocomplete: "off" });
+      sn.addEventListener("input", function () { d.n = sn.value; });
+      box.appendChild(sn); box.appendChild(topToggle(d));
+      box.appendChild(h("div", { class: "drow" }, btn("Add to my list", "btn", function () { confirmSantaAdd(d); }), btn("Cancel", "btn ghost", close)));
+      m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
+    }
+    if (d.type === "pickperson") {
+      box.appendChild(h("h2", { text: "Who did you draw? \uD83C\uDF81" }));
+      box.appendChild(h("p", { class: "dnote", text: "Only you can see this." }));
+      var pn = h("div", { class: "names" });
+      C.adults.forEach(function (a) { if (a !== S.me) pn.appendChild(btn(a, "btn", function () { setPick(a); })); });
+      box.appendChild(pn);
+      box.appendChild(h("div", { class: "drow" }, S.pick ? btn("Clear my pick", "btn ghost", function () { setPick(""); }) : null, btn("Cancel", "btn ghost", close)));
+      m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
+    }
+    if (d.type === "santaedit" || d.type === "santadel") {
+      var si = santaById(d.itemId); if (!si) { S.dlg = null; return; }
+      if (d.type === "santadel") {
+        box.appendChild(h("h2", { text: "Delete this gift?" }));
+        box.appendChild(h("p", { class: "big", text: si.label || "this gift" }));
+        box.appendChild(h("p", { class: "dnote", text: "This removes it from your list." }));
+        box.appendChild(h("div", { class: "drow" }, btn("Yes, delete", "btn danger", function () { removeSanta(si); }), btn("Keep it", "btn ghost", close)));
+      } else {
+        box.appendChild(h("h2", { text: "Edit this gift" }));
+        var e1 = h("input", { type: "text", id: "se-l", placeholder: "Gift name (40 letters max)", "aria-label": "Gift name", value: d.l, maxlength: "40", autocomplete: "off" });
+        var e2 = h("input", { type: "text", id: "se-u", placeholder: "Gift link", "aria-label": "Gift link", value: d.u, inputmode: "url", autocapitalize: "off", autocomplete: "off" });
+        var e3 = h("input", { type: "text", id: "se-n", placeholder: "Optional note", "aria-label": "Note", value: d.n || "", maxlength: "120", autocomplete: "off" });
+        e1.addEventListener("input", function () { d.l = e1.value; }); e2.addEventListener("input", function () { d.u = e2.value; }); e3.addEventListener("input", function () { d.n = e3.value; });
+        box.appendChild(e1); box.appendChild(e2); box.appendChild(e3); box.appendChild(topToggle(d));
+        box.appendChild(h("div", { class: "drow" }, btn("Save", "btn", function () { saveSantaEdit(si, d); }), btn("Cancel", "btn ghost", close)));
+      }
+      m.appendChild(h("div", { class: "scrim", on: { click: close } })); m.appendChild(box); return;
+    }
     if (d.type === "addnote") {
       var kn = (S.kids.filter(function (k) { return k.id === d.kidId; })[0] || {}).name || "the";
       box.appendChild(h("h2", { text: "Add this gift?" }));
@@ -489,6 +690,10 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
   function render() {
     var act = document.activeElement, keep = null;
     try { keep = act && act.id ? { id: act.id, s: act.selectionStart } : null; } catch (e) {}
+    var A = S.area || "landing";
+    document.body.setAttribute("data-area", A);
+    $("eyebrow").textContent = A === "santa" ? "Encabo's" : A === "kids" ? "Encababies" : "Encabo family";
+    $("h1").innerHTML = A === "santa" ? "Secret <em>Santa</em> 2026" : A === "kids" ? "Christmas <em>2026</em> Wish Lists" : "Christmas <em>2026</em>";
 
     var total = S.items.length, got = S.items.filter(function (i) { return i.claimed; }).length;
     var pct = total ? Math.round(got / total * 100) : 0;
@@ -518,7 +723,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
         on: { click: function () { if (S.filter[k.id]) delete S.filter[k.id]; else S.filter[k.id] = true; render(); } } },
         h("strong", { text: k.name }), h("span", { text: mine.length ? b + "/" + mine.length : "no gifts yet" })));
     });
-    chips.style.display = S.kids.length ? "flex" : "none";
+    chips.style.display = (S.area === "kids" && S.kids.length) ? "flex" : "none";
 
     var main = $("kids"); main.replaceChildren();
     S.kids.forEach(function (k) {
@@ -555,18 +760,18 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
       main.appendChild(sec);
     });
 
+    renderLanding(); renderSanta();
     var foot = $("foot"); foot.replaceChildren();
     if (S.me && !S.loaded && !S.offline) foot.appendChild(h("p", { class: "note", text: "Loading the lists..." }));
     if (S.offline) foot.appendChild(h("p", { class: "note warn", text: "Can't reach the lists right now. Check your connection and refresh." }));
     if (S.writeErr) foot.appendChild(h("p", { class: "note warn", text: "That change didn't save. Check your connection and try again." }));
 
-    $("hideBtn").setAttribute("aria-pressed", S.hide ? "true" : "false");
     renderModal();
     if (keep) { var el = $(keep.id); if (el) { el.focus(); try { if (keep.s != null) el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
   }
 
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.dlg && S.dlg.type !== "pick" && S.dlg.type !== "pw") { S.dlg = null; render(); } });
-  $("hideBtn").addEventListener("click", function () { S.hide = !S.hide; S.cardHide = {}; render(); });
+  $("homeBtn").addEventListener("click", function () { go(""); });
 
   (function snow() {
     var c = $("snow"), x = c.getContext && c.getContext("2d"), flakes = [], W = 0, H = 0;
