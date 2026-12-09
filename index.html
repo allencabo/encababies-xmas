@@ -127,7 +127,7 @@ input.err,input.err:focus{border-color:var(--red);background:#fff6f6}
 .drow .btn.danger{--accent:var(--red)}
 .names{display:grid;gap:8px;margin-top:6px}
 .names .btn{--accent:var(--green)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}#snow{display:none}.chk.pop{animation:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#snow{display:none}.chk.pop,.pickbox .pkico{animation:none}}
 @media(min-width:860px){.wrap{max-width:1040px}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:26px}}
 @media(min-width:600px){.polaroid{width:170px;padding:8px}}
 @media(min-width:480px){h1{font-size:54px}}
@@ -148,10 +148,10 @@ body[data-area="landing"] #kids,body[data-area="santa"] #kids,body[data-area="la
 .stabs .ntab{flex:1;min-height:46px;border:0;background:transparent;color:#d7e6dd;border-radius:99px;font:inherit;font-size:16px;font-weight:600}
 .stabs .ntab.on{background:#fff;color:var(--bg2);box-shadow:0 3px 0 rgba(0,0,0,.28)}
 .pickbox{background:var(--surface);border-radius:22px;padding:14px 16px;box-shadow:0 6px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
-.pickbox .pk{margin:0;font-size:19px}
+.pickbox{position:relative;overflow:hidden;align-items:center;text-align:center;gap:6px;padding:12px 14px 14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:22px;box-shadow:none}.pickbox .pkhead{display:flex;align-items:center;justify-content:center;gap:10px}.pickbox .pkico{font-size:34px;line-height:1;display:inline-block;animation:pkbob 2.4s ease-in-out infinite}@keyframes pkbob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-3px)}}.pickbox .pk{margin:0;font-family:var(--font-display);font-size:28px;line-height:1.05;color:#fff}.pickbox .pk b{color:var(--gold)}.pickbox .psub{margin:0 0 6px;color:var(--muted);font-size:16px}.pickbox .prow{justify-content:center;width:100%}body[data-area="santa"] .pickbox{margin-top:28px;margin-bottom:8px}
 .pickbox .prow{display:flex;gap:8px;flex-wrap:wrap}
-.pickbox .btn{--accent:var(--green);flex:1;min-width:130px}
-.pickbox .dnote{margin:0;color:var(--muted);font-size:14px}
+.pickbox .btn{--accent:var(--red);flex:1;min-width:130px}
+.pickbox .dnote{margin:0;color:var(--muted);font-size:13px}
 .topbtn{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:44px;padding:0 16px;font:inherit;font-weight:600;color:var(--muted);align-self:flex-start}
 .topbtn.on{background:#fff1c9;border-color:var(--gold);color:#7a4b00}
 .pwrap{position:relative}.pwrap input{padding-right:48px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;opacity:.55;cursor:pointer;padding:8px;line-height:1}
@@ -330,6 +330,7 @@ body[data-area="landing"] #kids,body[data-area="santa"] #kids,body[data-area="la
   function santaOrder() {
     var order = [];
     if (S.pick && C.adults.indexOf(S.pick) > -1 && S.pick !== S.me) order.push(S.pick);
+    ["Brian", "Justine", "Jason", "Thea", "Allen"].forEach(function (n) { if (C.adults.indexOf(n) > -1 && n !== S.me && order.indexOf(n) < 0) order.push(n); });
     C.adults.forEach(function (n) { if (n !== S.me && order.indexOf(n) < 0) order.push(n); });
     return order;
   }
@@ -370,23 +371,22 @@ body[data-area="landing"] #kids,body[data-area="santa"] #kids,body[data-area="la
     var tabs = h("div", { class: "stabs", role: "tablist" },
       h("button", { type: "button", role: "tab", "aria-selected": S.santaTab !== "mine" ? "true" : "false", class: "ntab" + (S.santaTab !== "mine" ? " on" : ""), text: "Everyone's lists", on: { click: function () { S.santaTab = "all"; render(); window.scrollTo(0, 0); } } }),
       h("button", { type: "button", role: "tab", "aria-selected": S.santaTab === "mine" ? "true" : "false", class: "ntab" + (S.santaTab === "mine" ? " on" : ""), text: "My list", on: { click: function () { S.santaTab = "mine"; render(); window.scrollTo(0, 0); } } }));
-    el.appendChild(tabs);
-    if (S.santaTab !== "mine") {
+    {
       var pb = h("div", { class: "pickbox" });
       if (S.pick) {
-        pb.appendChild(h("p", { class: "pk" }, "You drew ", h("b", { text: S.pick }), " \uD83C\uDF81"));
+        pb.appendChild(h("div", { class: "pkhead" }, h("span", { class: "pkico", "aria-hidden": "true", text: "\uD83C\uDF84" }), h("p", { class: "pk" }, "You drew ", h("b", { text: S.pick }))));
         var prow = h("div", { class: "prow" });
-        if (S.santaOnly) prow.appendChild(btn("Everyone's list", "btn", function () { S.santaOnly = null; render(); window.scrollTo(0, 0); }));
-        else prow.appendChild(btn("Show " + S.pick + "'s list", "btn", function () { S.santaOnly = S.pick; render(); window.scrollTo(0, 0); }));
+        if (S.santaOnly) prow.appendChild(btn("Everyone's list", "btn", function () { S.santaOnly = null; S.santaTab = "all"; render(); window.scrollTo(0, 0); }));
+        else prow.appendChild(btn("Show " + S.pick + "'s list", "btn", function () { S.santaOnly = S.pick; S.santaTab = "all"; render(); window.scrollTo(0, 0); }));
         prow.appendChild(btn("Change", "btn ghost", function () { S.dlg = { type: "pickperson" }; render(); }));
         pb.appendChild(prow);
       } else {
-        pb.appendChild(h("p", { class: "pk", text: "Who did you draw?" }));
-        pb.appendChild(h("div", { class: "prow" }, btn("Pick my person", "btn", function () { S.dlg = { type: "pickperson" }; render(); })));
+        pb.appendChild(h("div", { class: "pkhead" }, h("span", { class: "pkico", "aria-hidden": "true", text: "\uD83C\uDF85" }), h("p", { class: "pk", text: "Who did you draw?" })));
+        pb.appendChild(h("div", { class: "prow" }, btn("Pick my person \uD83C\uDF81", "btn", function () { S.dlg = { type: "pickperson" }; render(); })));
       }
-      pb.appendChild(h("p", { class: "dnote", text: "Only you can see who you picked." }));
       el.appendChild(pb);
     }
+    el.appendChild(tabs);
     var names = S.santaTab === "mine" ? [S.me] : (S.santaOnly && S.santaOnly !== S.me ? [S.santaOnly] : santaOrder());
     names.forEach(function (name) {      var ci = Math.max(0, C.adults.indexOf(name)) % 4, isMe = name === S.me, isPick = name === S.pick;
       var list = S.santa.filter(function (o) { return o.owner === name; }).sort(function (a, b) { return (b.top ? 1 : 0) - (a.top ? 1 : 0) || String(a.created_at).localeCompare(String(b.created_at)); });
